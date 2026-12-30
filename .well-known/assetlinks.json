@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.mono_expense_tracker.twa",
+        "sha256_cert_fingerprints": ["CE:26:50:69:F7:95:5A:CD:58:3F:99:7E:84:6D:24:77:D7:7C:8C:A1:69:0B:6E:CD:C2:4A:0A:28:AF:0B:70:3F"]
+      }
+    }]
