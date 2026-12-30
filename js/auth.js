@@ -20,11 +20,59 @@ import {
 applyTheme(getPrefs().theme);
 hydrateIcons(document);
 
+const REDIRECT_FLAG = 'mono_google_redirect_pending';
+
+function showRedirectOverlay() {
+  if (document.getElementById('mono-auth-return-overlay')) return;
+  const overlay = document.createElement('div');
+  overlay.id = 'mono-auth-return-overlay';
+  overlay.style.cssText = `
+    position: fixed; inset: 0; z-index: 300;
+    background: var(--bg-canvas, #0b0b0d);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    transition: opacity 240ms ease;
+  `;
+  overlay.innerHTML = `
+    <div style="width:44px; height:44px; border-radius:14px; background:linear-gradient(145deg,#f5f3ee,#c8c3b8); color:#0d0d0f; display:grid; place-items:center; font-weight:700; font-size:1.1rem;">M</div>
+    <div style="font-size:0.85rem; color:#9a99a0; letter-spacing:0.04em;">Completing Google Sign-In…</div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+function hideRedirectOverlay() {
+  const overlay = document.getElementById('mono-auth-return-overlay');
+  if (!overlay) return;
+  overlay.style.opacity = '0';
+  overlay.style.pointerEvents = 'none';
+  window.setTimeout(() => overlay.remove(), 260);
+}
+
+function clearRedirectFlag() {
+  try {
+    window.sessionStorage.removeItem(REDIRECT_FLAG);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 let hasRedirectedToApp = false;
 function goToDashboardOnce() {
   if (hasRedirectedToApp) return;
   hasRedirectedToApp = true;
+  clearRedirectFlag();
   window.location.replace('index.html');
+}
+
+// Show smooth full-screen transition immediately when returning from Google OAuth
+// so the login card never flashes while getRedirectResult() completes.
+let wasPendingGoogleRedirect = false;
+try {
+  wasPendingGoogleRedirect = window.sessionStorage.getItem(REDIRECT_FLAG) === '1';
+} catch {
+  wasPendingGoogleRedirect = false;
+}
+if (wasPendingGoogleRedirect) {
+  showRedirectOverlay();
 }
 
 // Wait for getRedirectResult() BEFORE subscribing to auth-state redirects
@@ -40,6 +88,8 @@ async function initAuthPage() {
       return;
     }
   } catch (err) {
+    clearRedirectFlag();
+    hideRedirectOverlay();
     showToast(mapAuthError(err), 'error');
   }
 
@@ -47,6 +97,9 @@ async function initAuthPage() {
     console.info('[MONO Auth] auth.html onAuthStateChanged:', user ? `uid=${user.uid}` : 'null');
     if (user) {
       goToDashboardOnce();
+    } else {
+      clearRedirectFlag();
+      hideRedirectOverlay();
     }
   });
 }

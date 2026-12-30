@@ -66,6 +66,11 @@ export async function sendPasswordReset(email) {
 export async function signInWithGoogle() {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    window.sessionStorage.setItem('mono_google_redirect_pending', '1');
+  } catch {
+    // ignore storage errors
+  }
   console.info('[MONO Auth] Initiating Google signInWithRedirect…');
   await signInWithRedirect(auth, provider);
 }

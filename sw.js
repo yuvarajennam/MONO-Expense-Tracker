@@ -5,7 +5,7 @@
    - Cleans up old caches automatically on activation
    ========================================================================== */
 
-const CACHE_NAME = 'mono-shell-v1.0.4';
+const CACHE_NAME = 'mono-shell-v1.0.6';
 
 const STATIC_ASSETS = [
   '/',

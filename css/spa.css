@@ -72,3 +72,55 @@
   }
 }
 
+/* Mobile / Touch GPU Optimization (60fps+ smooth scrolling in Android TWA & mobile browsers)
+   Loaded last in index.html so it cleanly overrides desktop multi-layer blur rules. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  body::after {
+    display: none;
+  }
+
+  .glass-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(20, 20, 24, 0.86);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 var(--glass-highlight);
+    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .glass-card--hero {
+    background:
+      radial-gradient(120% 90% at 100% 0%, rgba(223, 215, 200, 0.085), transparent 58%),
+      linear-gradient(160deg, rgba(30, 30, 35, 0.92) 0%, rgba(19, 19, 23, 0.9) 100%);
+  }
+
+  .glass-card--interactive:hover {
+    transform: none;
+  }
+
+  .icon-btn {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .bottom-nav {
+    backdrop-filter: blur(12px) saturate(130%);
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+    background: rgba(18, 18, 22, 0.84);
+    transform: translateZ(0);
+    will-change: transform;
+  }
+
+  .sheet-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(0, 0, 0, 0.72);
+  }
+
+  .bottom-sheet {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(20, 20, 24, 0.96);
+  }
+}
+
