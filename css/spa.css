@@ -1,0 +1,74 @@
+/* ==========================================================================
+   MONO — SPA View Transitions & Shell Styles
+   Lightweight GPU-composited transforms/opacity (no layout thrash)
+   ========================================================================== */
+
+.spa-stage {
+  position: relative;
+  width: 100%;
+}
+
+.spa-view {
+  display: none;
+  opacity: 0;
+  transform: translateX(0);
+  will-change: opacity, transform;
+}
+
+.spa-view.is-active {
+  display: block;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.spa-view.is-entering-right {
+  display: block;
+  animation: spaEnterRight 220ms var(--ease-out) both;
+}
+
+.spa-view.is-entering-left {
+  display: block;
+  animation: spaEnterLeft 220ms var(--ease-out) both;
+}
+
+.spa-view.is-leaving-left {
+  display: block;
+  animation: spaLeaveLeft 180ms var(--ease-out) both;
+  pointer-events: none;
+}
+
+.spa-view.is-leaving-right {
+  display: block;
+  animation: spaLeaveRight 180ms var(--ease-out) both;
+  pointer-events: none;
+}
+
+@keyframes spaEnterRight {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes spaEnterLeft {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes spaLeaveLeft {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(-12px); }
+}
+
+@keyframes spaLeaveRight {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spa-view.is-entering-right,
+  .spa-view.is-entering-left,
+  .spa-view.is-leaving-left,
+  .spa-view.is-leaving-right {
+    animation: none !important;
+  }
+}
+

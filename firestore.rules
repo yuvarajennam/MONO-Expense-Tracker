@@ -1,0 +1,98 @@
+rules_version = '2';
+
+// MONO — Cloud Firestore Security Rules (Stage 04)
+// Default policy: deny all unauthenticated and cross-user access.
+// Deploy via Firebase Console -> Firestore Database -> Rules, or:
+//   firebase deploy --only firestore:rules
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User profile document
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.uid == uid;
+      allow delete: if isOwner(uid);
+
+      // Transactions: integer paise, income or expense
+      match /transactions/{transactionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.amountPaise is int
+          && request.resource.data.amountPaise > 0
+          && (request.resource.data.type == 'income' || request.resource.data.type == 'expense')
+          && request.resource.data.title is string
+          && request.resource.data.categoryId is string
+          && request.resource.data.date is string;
+      }
+
+      // Categories
+      match /categories/{categoryId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 2
+          && request.resource.data.name.size() <= 24
+          && (request.resource.data.type == 'income' || request.resource.data.type == 'expense');
+      }
+
+      // Financial Goals
+      match /goals/{goalId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.title is string
+          && request.resource.data.targetPaise is int
+          && request.resource.data.targetPaise > 0
+          && request.resource.data.savedPaise is int
+          && request.resource.data.savedPaise >= 0;
+      }
+
+      // Upcoming Commitments & Planned Savings items
+      match /commitments/{commitmentId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.title is string
+          && request.resource.data.amountPaise is int
+          && request.resource.data.amountPaise > 0;
+      }
+
+      // Assets
+      match /assets/{assetId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.name is string
+          && request.resource.data.valuePaise is int
+          && request.resource.data.valuePaise >= 0;
+      }
+
+      // Liabilities
+      match /liabilities/{liabilityId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.name is string
+          && request.resource.data.valuePaise is int
+          && request.resource.data.valuePaise >= 0;
+      }
+
+      // User preferences & opening balance
+      match /preferences/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+  }
+}
+

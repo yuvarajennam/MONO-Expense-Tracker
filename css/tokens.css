@@ -1,0 +1,132 @@
+/* ==========================================================================
+   MONO — Design Tokens
+   "Your money. Your clarity."
+   Dark charcoal primary theme with warm white typography & liquid-glass surfaces
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Core Charcoal Surfaces */
+  --bg-canvas: #0b0b0d;
+  --bg-elevated: #111114;
+  --bg-subtle: #16161a;
+
+  /* Liquid-Glass Materials */
+  --glass-bg: rgba(255, 255, 255, 0.042);
+  --glass-bg-hover: rgba(255, 255, 255, 0.068);
+  --glass-bg-strong: rgba(22, 22, 26, 0.72);
+  --glass-bg-nav: rgba(18, 18, 22, 0.68);
+  --glass-bg-sheet: rgba(20, 20, 24, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.085);
+  --glass-border-strong: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.11);
+  --glass-blur: blur(26px) saturate(165%);
+  --glass-blur-heavy: blur(36px) saturate(180%);
+
+  /* Warm White & Muted Grey Typography */
+  --text-primary: #f5f3ee;
+  --text-secondary: #b3b1ac;
+  --text-muted: #7c7b79;
+  --text-faint: #575658;
+  --text-inverse: #0e0e10;
+
+  /* Restraint Accents (Apple-inspired warm monochrome + subtle semantic hues) */
+  --accent-primary: #f5f3ee;
+  --accent-warm: #dfd7c8;
+  --accent-income: #66d9a0;
+  --accent-income-soft: rgba(102, 217, 160, 0.12);
+  --accent-income-border: rgba(102, 217, 160, 0.24);
+  --accent-expense: #f28d82;
+  --accent-expense-soft: rgba(242, 141, 130, 0.12);
+  --accent-expense-border: rgba(242, 141, 130, 0.24);
+  --accent-amber: #e6c687;
+  --accent-amber-soft: rgba(230, 198, 135, 0.12);
+  --accent-info: #93b8f0;
+  --accent-info-soft: rgba(147, 184, 240, 0.12);
+  --accent-violet: #b7a8f2;
+  --accent-violet-soft: rgba(183, 168, 242, 0.12);
+
+  /* Dividers & Inputs */
+  --divider: rgba(255, 255, 255, 0.065);
+  --input-bg: rgba(255, 255, 255, 0.045);
+  --input-bg-focus: rgba(255, 255, 255, 0.07);
+  --input-border: rgba(255, 255, 255, 0.1);
+  --input-border-focus: rgba(245, 243, 238, 0.38);
+
+  /* Ambient Background Gradients */
+  --ambient-top: radial-gradient(62% 42% at 50% -10%, rgba(223, 215, 200, 0.075), transparent 72%);
+  --ambient-left: radial-gradient(45% 45% at 8% 22%, rgba(147, 184, 240, 0.045), transparent 70%);
+  --ambient-right: radial-gradient(45% 45% at 92% 72%, rgba(102, 217, 160, 0.04), transparent 72%);
+
+  /* Shadows */
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.24);
+  --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.56);
+  --shadow-nav: 0 20px 50px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.09) inset;
+  --shadow-fab: 0 10px 28px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.32) inset;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-xs: 0.72rem;      /* ~11.5px */
+  --text-sm: 0.8125rem;    /* 13px */
+  --text-base: 0.9375rem;  /* 15px */
+  --text-md: 1.0625rem;    /* 17px */
+  --text-lg: 1.25rem;      /* 20px */
+  --text-xl: 1.5rem;       /* 24px */
+  --text-2xl: 2rem;        /* 32px */
+  --text-hero: clamp(2.1rem, 4.8vw, 3.1rem);
+
+  /* Radii */
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 30px;
+  --radius-pill: 9999px;
+
+  /* Spacing & Layout */
+  --container-max: 1180px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --nav-safe-bottom: 116px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-base: 260ms;
+  --dur-slow: 420ms;
+}
+
+/* Optional appearance theme previews from Profile & Settings */
+:root[data-theme="graphite"] {
+  --bg-canvas: #141518;
+  --bg-elevated: #1c1e23;
+  --bg-subtle: #23262c;
+  --glass-bg: rgba(255, 255, 255, 0.055);
+  --glass-bg-hover: rgba(255, 255, 255, 0.085);
+  --glass-bg-strong: rgba(28, 30, 35, 0.78);
+  --glass-bg-nav: rgba(26, 28, 34, 0.74);
+  --glass-bg-sheet: rgba(26, 28, 33, 0.92);
+}
+
+:root[data-theme="obsidian"] {
+  --bg-canvas: #050506;
+  --bg-elevated: #0a0a0c;
+  --bg-subtle: #111114;
+  --glass-bg: rgba(255, 255, 255, 0.032);
+  --glass-bg-hover: rgba(255, 255, 255, 0.055);
+  --glass-bg-strong: rgba(12, 12, 14, 0.8);
+  --glass-bg-nav: rgba(10, 10, 12, 0.76);
+  --glass-bg-sheet: rgba(12, 12, 15, 0.94);
+}
+

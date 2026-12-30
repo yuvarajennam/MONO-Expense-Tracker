@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insights — MONO</title>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      params.set('view', 'insights');
+      window.location.replace('index.html?' + params.toString() + window.location.hash);
+    })();
+  </script>
+</head>
+<body style="background:#0b0b0d;"></body>
+</html>

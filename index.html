@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MONO — Your money. Your clarity.</title>
+  <meta name="description" content="MONO personal finance SPA with Firebase Authentication, Cloud Firestore, and integer paise calculations." />
+  <meta name="theme-color" content="#0b0b0d" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/nav.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/activity.css" />
+  <link rel="stylesheet" href="css/insights.css" />
+  <link rel="stylesheet" href="css/profile.css" />
+  <link rel="stylesheet" href="css/spa.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <div class="spa-stage" id="spa-stage">
+      <section class="spa-view is-active" data-view="home" aria-label="Dashboard">
+<!-- Top Header -->
+    <header class="page-header animate-in">
+      <div class="page-header__left">
+        <a href="index.html" class="brand-mark" aria-label="MONO Home">
+          <div class="brand-mark__symbol" aria-hidden="true">M</div>
+          <div>
+            <div class="brand-mark__name">MONO</div>
+            <div class="page-subtitle" style="font-size:0.7rem;">Your money. Your clarity.</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="page-header__right">
+        <span class="sample-badge" title="Persisted in browser LocalStorage using integer paise">
+          <span class="sample-badge__dot" style="background:var(--accent-income); box-shadow:0 0 8px rgba(102,217,160,0.6);" aria-hidden="true"></span>
+          <span>Live Local Data</span>
+        </span>
+        <a href="auth.html" class="icon-btn" aria-label="Authentication preview" title="View Sign In screen">
+          <span data-lucide="lock" class="icon icon--sm"></span>
+        </a>
+      </div>
+    </header>
+
+    <div class="dashboard-grid">
+      <!-- Row 1: Balance Hero + Savings & Opening Balance Summary -->
+      <section class="dash-row-hero">
+        <article class="glass-card glass-card--hero balance-card animate-in delay-1">
+          <div class="balance-card__top">
+            <div>
+              <div class="balance-label">
+                <span data-lucide="wallet" class="icon icon--sm"></span>
+                <span>Current balance (derived)</span>
+              </div>
+              <div class="balance-amount num" id="dash-balance">₹0.00</div>
+              <div class="page-subtitle" style="margin-top:6px;">
+                Opening balance: <strong class="text-primary num" id="dash-opening">₹0.00</strong>
+                · <a href="profile.html#opening-balance" class="section-link" style="display:inline; font-size:var(--text-xs);">Edit</a>
+              </div>
+            </div>
+            <span class="trend-pill trend-pill--up" id="dash-savings-pill">
+              <span data-lucide="trending-up" class="icon icon--xs"></span>
+              <span id="dash-savings-pct">0%</span>
+            </span>
+          </div>
+
+          <div class="balance-metrics">
+            <div class="mini-metric">
+              <div class="mini-metric__head">
+                <span>Total income</span>
+                <span class="mini-metric__icon mini-metric__icon--income">
+                  <span data-lucide="arrow-down-left" class="icon icon--xs"></span>
+                </span>
+              </div>
+              <div class="mini-metric__value num" id="dash-income">₹0.00</div>
+              <div class="mini-metric__sub" id="dash-monthly-income">This month: ₹0</div>
+            </div>
+
+            <div class="mini-metric">
+              <div class="mini-metric__head">
+                <span>Total expenses</span>
+                <span class="mini-metric__icon mini-metric__icon--expense">
+                  <span data-lucide="arrow-up-right" class="icon icon--xs"></span>
+                </span>
+              </div>
+              <div class="mini-metric__value num" id="dash-expenses">₹0.00</div>
+              <div class="mini-metric__sub" id="dash-monthly-expenses">This month: ₹0</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card networth-card animate-in delay-2">
+          <div>
+            <div class="section-header" style="margin-bottom:4px;">
+              <span class="section-title">Net savings</span>
+              <span class="trend-pill trend-pill--neutral" id="dash-tx-count">0 entries</span>
+            </div>
+            <p class="section-subtitle">Calculated from Total Income − Total Expenses</p>
+            <div class="networth-value num" id="dash-savings-amount">₹0.00</div>
+          </div>
+
+          <div class="nw-bar" aria-hidden="true">
+            <div class="nw-bar__assets" id="dash-nw-in-bar" style="width:50%"></div>
+            <div class="nw-bar__liabilities" id="dash-nw-out-bar" style="width:50%"></div>
+          </div>
+
+          <div class="nw-breakdown">
+            <div class="nw-col">
+              <div class="nw-col__label">
+                <span class="nw-dot nw-dot--assets"></span>
+                <span>Monthly In</span>
+              </div>
+              <div class="nw-col__value num text-income" id="dash-m-in-box">₹0</div>
+              <div class="nw-col__note">Current calendar month</div>
+            </div>
+            <div class="nw-col">
+              <div class="nw-col__label">
+                <span class="nw-dot nw-dot--liabilities"></span>
+                <span>Monthly Out</span>
+              </div>
+              <div class="nw-col__value num" id="dash-m-out-box">₹0</div>
+              <div class="nw-col__note">Current calendar month</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Row 2: Cashflow Overview (Chart.js) + Spending Category Breakdown -->
+      <section class="dash-row-two">
+        <article class="glass-card animate-in delay-2">
+          <div class="cashflow-header">
+            <div>
+              <h2 class="section-title">Cashflow overview</h2>
+              <p class="section-subtitle">Real-time Chart.js view from recorded transactions</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Cashflow timeframe">
+              <button type="button" class="segmented__btn is-active" data-cf-range="7d">7 Days</button>
+              <button type="button" class="segmented__btn" data-cf-range="monthly">Monthly</button>
+            </div>
+          </div>
+
+          <div class="cashflow-summary">
+            <div class="cf-stat">
+              <span class="cf-stat__swatch cf-stat__swatch--in"></span>
+              <span>Inflow: <strong class="num" id="cf-total-in">₹0</strong></span>
+            </div>
+            <div class="cf-stat">
+              <span class="cf-stat__swatch cf-stat__swatch--out"></span>
+              <span>Outflow: <strong class="num" id="cf-total-out">₹0</strong></span>
+            </div>
+          </div>
+
+          <div class="chart-canvas-wrap">
+            <canvas id="dash-cashflow-canvas" aria-label="Cashflow income versus expense chart"></canvas>
+            <div class="cashflow-chart" id="dash-cashflow-fallback" style="display:none;" aria-label="Cashflow bar fallback"></div>
+          </div>
+
+          <div class="cf-footnote">
+            <span id="cf-range-note">Last 7 days (live)</span>
+            <span>Auto-updates on every change</span>
+          </div>
+        </article>
+
+        <article class="glass-card animate-in delay-3">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Spending breakdown</h2>
+              <p class="section-subtitle" id="dash-cat-scope">This month</p>
+            </div>
+            <a href="insights.html" class="section-link">
+              <span>Analyze</span>
+              <span data-lucide="chevron-right" class="icon icon--xs"></span>
+            </a>
+          </div>
+          <div class="category-list" id="dash-categories"></div>
+        </article>
+      </section>
+
+      <!-- Row 3: Safe-to-Spend, Financial Pulse, Financial Goals Preview -->
+      <section class="dash-row-three">
+        <article class="glass-card sts-card animate-in delay-3">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h2 class="section-title">Safe-to-Spend</h2>
+              <p class="section-subtitle">Balance − Commitments − Savings</p>
+            </div>
+            <button type="button" class="section-link" id="btn-manage-sts">
+              <span>Manage</span>
+              <span data-lucide="chevron-right" class="icon icon--xs"></span>
+            </button>
+          </div>
+
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div class="sts-amount num" id="dash-sts-total">₹0</div>
+              <span class="trend-pill trend-pill--up" id="dash-sts-status">Comfortable</span>
+            </div>
+            <div class="text-muted" style="font-size:var(--text-xs); margin-top:4px;">
+              ≈ <strong class="text-primary num" id="dash-sts-daily">₹0</strong> / day over <span id="dash-sts-days">0 days left</span>
+            </div>
+          </div>
+
+          <div class="sts-breakdown">
+            <div class="sts-breakdown__row">
+              <span>Current balance</span>
+              <strong class="num" id="dash-sts-bal">₹0</strong>
+            </div>
+            <div class="sts-breakdown__row">
+              <span>Upcoming commitments</span>
+              <strong class="num" id="dash-sts-com">−₹0</strong>
+            </div>
+            <div class="sts-breakdown__row">
+              <span>Planned savings</span>
+              <strong class="num" id="dash-sts-sav">−₹0</strong>
+            </div>
+          </div>
+
+          <p class="sts-disclaimer">Estimate only based on your recorded balance and manual entries; not guaranteed financial advice.</p>
+        </article>
+
+        <article class="glass-card pulse-card animate-in delay-4">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h2 class="section-title">Financial Pulse</h2>
+              <p class="section-subtitle">Live wellness snapshot</p>
+            </div>
+            <a href="insights.html" class="section-link">
+              <span>Details</span>
+              <span data-lucide="chevron-right" class="icon icon--xs"></span>
+            </a>
+          </div>
+
+          <div class="pulse-body">
+            <div class="pulse-ring">
+              <svg viewBox="0 0 82 82" aria-hidden="true">
+                <circle class="pulse-ring__track" cx="41" cy="41" r="34"></circle>
+                <circle class="pulse-ring__fill" id="dash-pulse-arc" cx="41" cy="41" r="34"></circle>
+              </svg>
+              <div class="pulse-ring__score">
+                <span class="pulse-ring__num num" id="dash-pulse-score">0</span>
+                <span class="pulse-ring__max">/ 100</span>
+              </div>
+            </div>
+            <div class="pulse-info">
+              <div class="pulse-info__title" id="dash-pulse-label">—</div>
+              <p class="pulse-info__desc" id="dash-pulse-desc">
+                Derived directly from your recorded income, expenses, and current balance.
+              </p>
+            </div>
+          </div>
+
+          <div class="pulse-stats">
+            <div class="pulse-stat">
+              Savings rate
+              <strong class="num" id="dash-pulse-rate">0%</strong>
+            </div>
+            <div class="pulse-stat">
+              Estimated runway
+              <strong class="num" id="dash-pulse-runway">0.0 mo</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card animate-in delay-4">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Financial goals</h2>
+              <p class="section-subtitle">Persisted milestones</p>
+            </div>
+            <a href="profile.html#goals" class="section-link">
+              <span>Manage</span>
+              <span data-lucide="chevron-right" class="icon icon--xs"></span>
+            </a>
+          </div>
+          <div class="goal-list" id="dash-goals"></div>
+        </article>
+      </section>
+
+      <!-- Row 4: Recent Transactions -->
+      <section class="glass-card animate-in delay-5">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Recent transactions</h2>
+            <p class="section-subtitle">Latest recorded entries across all categories</p>
+          </div>
+          <a href="activity.html" class="section-link">
+            <span>View all</span>
+            <span data-lucide="chevron-right" class="icon icon--xs"></span>
+          </a>
+        </div>
+        <div class="tx-list" id="dash-recent-tx"></div>
+      </section>
+    </div>
+      </section>
+
+      <section class="spa-view" data-view="activity" aria-label="Activity">
+<header class="page-header animate-in">
+      <div class="page-header__left">
+        <div class="page-title-block">
+          <h1 class="page-title">Activity</h1>
+          <p class="page-subtitle">Search, filter, sort, edit, or delete transactions</p>
+        </div>
+      </div>
+      <div class="page-header__right">
+        <span class="sample-badge" title="Current overall balance is unaffected by filters">
+          <span class="sample-badge__dot" style="background:var(--accent-income); box-shadow:0 0 8px rgba(102,217,160,0.6);" aria-hidden="true"></span>
+          <span id="act-global-balance">₹0.00</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Summary Strip (filtered view only) -->
+    <section class="activity-summary animate-in delay-1">
+      <div class="glass-card summary-chip-card">
+        <span class="summary-chip-card__label">Showing (filtered)</span>
+        <span class="summary-chip-card__value num" id="act-count">0 entries</span>
+      </div>
+      <div class="glass-card summary-chip-card">
+        <span class="summary-chip-card__label">Filtered inflow</span>
+        <span class="summary-chip-card__value num text-income" id="act-in">₹0.00</span>
+      </div>
+      <div class="glass-card summary-chip-card">
+        <span class="summary-chip-card__label">Filtered outflow</span>
+        <span class="summary-chip-card__value num text-expense" id="act-out">₹0.00</span>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="glass-card filters-card animate-in delay-2" aria-label="Transaction filters">
+      <div class="filters-top">
+        <div class="input-wrap">
+          <span class="input-wrap__icon"><span data-lucide="search" class="icon icon--sm"></span></span>
+          <input
+            type="search"
+            id="act-search"
+            class="input input--with-icon"
+            placeholder="Search description, category, or note…"
+            aria-label="Search transactions"
+          />
+        </div>
+
+        <select id="act-category" class="select" aria-label="Filter by category">
+          <option value="all">All categories</option>
+        </select>
+
+        <select id="act-date" class="select" aria-label="Filter by date">
+          <option value="all">All dates</option>
+          <option value="month">This month</option>
+          <option value="7d">Last 7 days</option>
+          <option value="14d">Last 14 days</option>
+          <option value="30d">Last 30 days</option>
+        </select>
+      </div>
+
+      <div class="filters-bottom">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <div class="segmented" role="group" aria-label="Filter by transaction type">
+            <button type="button" class="segmented__btn is-active" data-type-filter="all">All</button>
+            <button type="button" class="segmented__btn" data-type-filter="income">Income</button>
+            <button type="button" class="segmented__btn" data-type-filter="expense">Expense</button>
+          </div>
+
+          <select id="act-sort" class="select" style="width:auto; min-width:142px; height:38px; font-size:var(--text-xs);" aria-label="Sort transactions">
+            <option value="newest">Sort: Newest</option>
+            <option value="oldest">Sort: Oldest</option>
+          </select>
+        </div>
+
+        <button type="button" class="reset-filter-btn" id="act-reset-filters">
+          <span data-lucide="rotate-ccw" class="icon icon--xs"></span>
+          <span>Reset filters</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Grouped Transaction List -->
+    <section class="glass-card animate-in delay-3" id="act-list" aria-label="Transaction history"></section>
+      </section>
+
+      <section class="spa-view" data-view="insights" aria-label="Insights">
+<header class="page-header animate-in">
+      <div class="page-header__left">
+        <div class="page-title-block">
+          <h1 class="page-title">Insights</h1>
+          <p class="page-subtitle">Deterministic financial intelligence from your actual transactions</p>
+        </div>
+      </div>
+      <div class="page-header__right">
+        <span class="sample-badge">
+          <span class="sample-badge__dot" style="background:var(--accent-income); box-shadow:0 0 8px rgba(102,217,160,0.6);" aria-hidden="true"></span>
+          <span>Live Local Data</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="insights-grid">
+      <!-- Row 1: Financial Pulse + Spending DNA -->
+      <section class="insights-row-2">
+        <article class="glass-card glass-card--hero pulse-hero animate-in delay-1">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h2 class="section-title">Financial Pulse</h2>
+              <p class="section-subtitle">Transparent 100-point weighted scoring system</p>
+            </div>
+            <button type="button" class="section-link" id="btn-set-budget">
+              <span data-lucide="sliders" class="icon icon--xs"></span>
+              <span>Budget</span>
+            </button>
+          </div>
+
+          <div class="pulse-hero__top">
+            <div class="pulse-hero__ring">
+              <svg viewBox="0 0 96 96" aria-hidden="true">
+                <circle fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8" cx="48" cy="48" r="40"></circle>
+                <circle fill="none" stroke="var(--accent-income)" stroke-width="8" stroke-linecap="round" id="ins-pulse-arc" cx="48" cy="48" r="40"></circle>
+              </svg>
+              <div class="pulse-hero__score">
+                <span class="pulse-hero__num num" id="ins-pulse-score">—</span>
+                <span class="pulse-hero__sub">score</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:var(--text-lg); font-weight:600;" id="ins-pulse-label">—</div>
+              <p class="text-secondary" style="font-size:var(--text-sm); margin-top:4px; line-height:1.5;" id="ins-pulse-summary"></p>
+            </div>
+          </div>
+
+          <div class="pulse-kpi-grid">
+            <div class="pulse-kpi">
+              <div class="pulse-kpi__label">Savings rate</div>
+              <div class="pulse-kpi__val num text-income" id="ins-kpi-rate">—</div>
+            </div>
+            <div class="pulse-kpi">
+              <div class="pulse-kpi__label">Monthly budget</div>
+              <div class="pulse-kpi__val num" id="ins-kpi-budget">—</div>
+            </div>
+            <div class="pulse-kpi">
+              <div class="pulse-kpi__label">Est. runway</div>
+              <div class="pulse-kpi__val num" id="ins-kpi-runway">—</div>
+            </div>
+          </div>
+
+          <div class="pulse-factors" id="ins-pulse-factors"></div>
+        </article>
+
+        <article class="glass-card animate-in delay-2">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Spending DNA</h2>
+              <p class="section-subtitle">Category, timing &amp; period-over-period analysis</p>
+            </div>
+            <span data-lucide="dna" class="icon icon--md text-secondary"></span>
+          </div>
+          <div id="ins-dna-body"></div>
+        </article>
+      </section>
+
+      <!-- Row 2: Money Calendar (Navigable Month + Day Transactions) -->
+      <section class="glass-card animate-in delay-2">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Money Calendar</h2>
+            <p class="section-subtitle" id="ins-cal-subtitle">Select any date to inspect recorded transactions</p>
+          </div>
+          <div class="cal-nav">
+            <button type="button" class="icon-btn icon-btn--sm" id="cal-prev-month" aria-label="Previous month">
+              <span data-lucide="chevron-left" class="icon icon--sm"></span>
+            </button>
+            <span class="text-primary" id="cal-month-label" style="font-size:var(--text-sm); font-weight:600; min-width:118px; text-align:center;">—</span>
+            <button type="button" class="icon-btn icon-btn--sm" id="cal-next-month" aria-label="Next month">
+              <span data-lucide="chevron-right" class="icon icon--sm"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div class="money-calendar" id="ins-money-calendar"></div>
+
+        <div class="cal-legend">
+          <span class="cal-legend__item"><span class="cal-legend__dot" style="background:rgba(255,255,255,0.06);"></span>No activity</span>
+          <span class="cal-legend__item"><span class="cal-legend__dot" style="background:rgba(245,243,238,0.22);"></span>Light</span>
+          <span class="cal-legend__item"><span class="cal-legend__dot" style="background:var(--accent-amber);"></span>Moderate</span>
+          <span class="cal-legend__item"><span class="cal-legend__dot" style="background:var(--accent-expense);"></span>High spend</span>
+          <span class="cal-legend__item"><span class="cal-legend__dot" style="background:var(--accent-income);"></span>Income</span>
+        </div>
+
+        <div class="cal-inspector" id="ins-cal-inspector"></div>
+      </section>
+
+      <!-- Row 3: Category Analysis + Cashflow Chart.js -->
+      <section class="insights-row-equal">
+        <article class="glass-card animate-in delay-3">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Category-wise expenditure</h2>
+              <p class="section-subtitle">Share across all recorded expenses</p>
+            </div>
+            <span data-lucide="pie-chart" class="icon icon--md text-secondary"></span>
+          </div>
+          <div class="dna-list" id="ins-categories"></div>
+        </article>
+
+        <article class="glass-card animate-in delay-3">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">6-Month cashflow comparison</h2>
+              <p class="section-subtitle">Chart.js monthly inflow vs outflow</p>
+            </div>
+            <span data-lucide="bar-chart-3" class="icon icon--md text-secondary"></span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="ins-cashflow-canvas" aria-label="Six month cashflow chart"></canvas>
+            <div class="cashflow-chart" id="ins-cashflow-fallback" style="display:none;"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Row 4: Observations from Actual Data -->
+      <section class="glass-card animate-in delay-4">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Spending DNA observations</h2>
+            <p class="section-subtitle">Generated deterministically from recorded transactions only</p>
+          </div>
+          <span data-lucide="sparkles" class="icon icon--md text-secondary"></span>
+        </div>
+        <div class="observations-grid" id="ins-observations"></div>
+      </section>
+    </div>
+      </section>
+
+      <section class="spa-view" data-view="profile" aria-label="Profile and Settings">
+<header class="page-header animate-in">
+      <div class="page-header__left">
+        <div class="page-title-block">
+          <h1 class="page-title">Profile</h1>
+          <p class="page-subtitle">Opening balance, categories, goals, and preferences</p>
+        </div>
+      </div>
+      <div class="page-header__right">
+        <span class="sample-badge">
+          <span class="sample-badge__dot" style="background:var(--accent-income); box-shadow:0 0 8px rgba(102,217,160,0.6);" aria-hidden="true"></span>
+          <span>LocalStorage</span>
+        </span>
+      </div>
+    </header>
+
+    <div class="profile-grid">
+      <!-- Left Column: Profile Info + Opening Balance + Financial Goals -->
+      <div class="profile-stack">
+        <section class="glass-card glass-card--hero profile-hero animate-in delay-1">
+          <div class="profile-identity">
+            <div class="avatar" id="prof-initials" aria-hidden="true">EB</div>
+            <div>
+              <h2 class="profile-name" id="prof-name">Elena Brooks</h2>
+              <p class="profile-meta" id="prof-plan">MONO Personal (Local)</p>
+            </div>
+          </div>
+
+          <div class="profile-info-rows">
+            <div class="info-row">
+              <span class="info-row__label"><span data-lucide="mail" class="icon icon--xs"></span> Email</span>
+              <span class="info-row__value" id="prof-email">elena.brooks@example.com</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label"><span data-lucide="phone" class="icon icon--xs"></span> Phone</span>
+              <span class="info-row__value" id="prof-phone">+1 (555) 014-8920</span>
+            </div>
+            <div class="info-row">
+              <span class="info-row__label"><span data-lucide="shield" class="icon icon--xs"></span> Storage</span>
+              <span class="info-row__value">Browser LocalStorage (v1)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Opening Balance Card (Current balance is always derived, never editable directly) -->
+        <section class="glass-card animate-in delay-2" id="opening-balance">
+          <div class="section-header" style="margin-bottom:4px;">
+            <div>
+              <h2 class="section-title">Opening balance</h2>
+              <p class="section-subtitle">Starting balance before recorded transactions</p>
+            </div>
+            <span data-lucide="landmark" class="icon icon--md text-secondary"></span>
+          </div>
+
+          <form class="opening-bal-form" id="form-opening-balance" novalidate>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              id="input-opening-balance"
+              class="input num"
+              placeholder="0.00"
+              aria-label="Opening balance"
+            />
+            <button type="submit" class="btn btn--primary">Save</button>
+          </form>
+          <span class="field__error" id="opening-bal-error" style="margin-top:6px;"></span>
+
+          <div class="opening-derived-note">
+            <span>Derived current balance</span>
+            <strong class="text-primary num" id="prof-derived-balance">₹0.00</strong>
+          </div>
+        </section>
+
+        <!-- Financial Goals -->
+        <section class="glass-card animate-in delay-2" id="goals">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Financial goals</h2>
+              <p class="section-subtitle">Persisted savings milestones</p>
+            </div>
+            <button type="button" class="section-link" id="btn-add-goal">
+              <span data-lucide="plus" class="icon icon--xs"></span>
+              <span>New goal</span>
+            </button>
+          </div>
+          <div class="goal-card-list" id="prof-goals-list"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Category Management, Appearance, Currency, Preferences, Reset & Logout -->
+      <div class="profile-stack">
+        <!-- Custom Category Management -->
+        <section class="glass-card animate-in delay-2" id="categories">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Categories</h2>
+              <p class="section-subtitle">Max 2 words per name · Icon &amp; color picker</p>
+            </div>
+            <button type="button" class="section-link" id="btn-add-category">
+              <span data-lucide="plus" class="icon icon--xs"></span>
+              <span>New</span>
+            </button>
+          </div>
+
+          <div class="segmented segmented--full" role="group" aria-label="Category type filter">
+            <button type="button" class="segmented__btn is-active" data-cat-tab="expense">Expense</button>
+            <button type="button" class="segmented__btn" data-cat-tab="income">Income</button>
+          </div>
+
+          <div class="cat-mgmt-list" id="prof-cat-list"></div>
+        </section>
+
+        <!-- Appearance Settings -->
+        <section class="glass-card animate-in delay-3">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Appearance</h2>
+              <p class="section-subtitle">Surface contrast preset (persists across pages)</p>
+            </div>
+            <span data-lucide="palette" class="icon icon--md text-secondary"></span>
+          </div>
+
+          <div class="theme-grid" role="group" aria-label="Appearance presets">
+            <button type="button" class="theme-option is-active" data-theme-choice="charcoal">
+              <span class="theme-swatch theme-swatch--charcoal" aria-hidden="true"></span>
+              <span>Charcoal</span>
+            </button>
+            <button type="button" class="theme-option" data-theme-choice="graphite">
+              <span class="theme-swatch theme-swatch--graphite" aria-hidden="true"></span>
+              <span>Graphite</span>
+            </button>
+            <button type="button" class="theme-option" data-theme-choice="obsidian">
+              <span class="theme-swatch theme-swatch--obsidian" aria-hidden="true"></span>
+              <span>Obsidian</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Currency Settings -->
+        <section class="glass-card animate-in delay-3">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Currency</h2>
+              <p class="section-subtitle">Default is Indian Rupees (INR · ₹)</p>
+            </div>
+            <span data-lucide="globe" class="icon icon--md text-secondary"></span>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="pref-currency">Display currency</label>
+            <select id="pref-currency" class="select">
+              <option value="INR">Indian Rupee (INR · ₹)</option>
+              <option value="USD">US Dollar (USD · $)</option>
+              <option value="EUR">Euro (EUR · €)</option>
+              <option value="GBP">British Pound (GBP · £)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Account Preferences -->
+        <section class="glass-card animate-in delay-3">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Account preferences</h2>
+              <p class="section-subtitle">Persisted UI preferences</p>
+            </div>
+            <span data-lucide="sliders" class="icon icon--md text-secondary"></span>
+          </div>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <div class="setting-row__left">
+                <span class="setting-row__icon"><span data-lucide="bell" class="icon icon--sm"></span></span>
+                <div>
+                  <div class="setting-row__title">Weekly digest</div>
+                  <div class="setting-row__desc">Sunday summary of cashflow rhythm</div>
+                </div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-checked="true" aria-label="Toggle weekly digest" data-pref-toggle="weeklyDigest"></button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__left">
+                <span class="setting-row__icon"><span data-lucide="target" class="icon icon--sm"></span></span>
+                <div>
+                  <div class="setting-row__title">Safe-to-Spend alerts</div>
+                  <div class="setting-row__desc">Gentle nudge when nearing daily limit</div>
+                </div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-checked="true" aria-label="Toggle Safe-to-Spend alerts" data-pref-toggle="budgetAlerts"></button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-row__left">
+                <span class="setting-row__icon"><span data-lucide="fingerprint" class="icon icon--sm"></span></span>
+                <div>
+                  <div class="setting-row__title">App lock preview</div>
+                  <div class="setting-row__desc">Placeholder for future biometric lock</div>
+                </div>
+              </div>
+              <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="Toggle app lock preview" data-pref-toggle="biometricLock"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Data Export, Reset & Logout -->
+        <section class="glass-card logout-card animate-in delay-4">
+          <div>
+            <h2 class="section-title">Backup &amp; Session</h2>
+            <p class="section-subtitle">Export your records (CSV / JSON) or manage session</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn--ghost" id="btn-export-csv">
+              <span data-lucide="download" class="icon icon--xs"></span>
+              <span>Export CSV</span>
+            </button>
+            <button type="button" class="btn btn--ghost" id="btn-export-json">
+              <span data-lucide="download" class="icon icon--xs"></span>
+              <span>Export JSON</span>
+            </button>
+            <button type="button" class="btn btn--ghost" id="btn-reset-demo">
+              <span data-lucide="rotate-ccw" class="icon icon--xs"></span>
+              <span>Reset demo data</span>
+            </button>
+            <button type="button" class="btn btn--danger" id="btn-open-logout">
+              <span data-lucide="log-out" class="icon icon--sm"></span>
+              <span>Log out</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Dashboard Sheets -->
+<!-- Safe-to-Spend Commitments & Planned Savings Sheet -->
+  <div class="sheet-backdrop" id="sts-backdrop"></div>
+  <aside class="bottom-sheet" id="sts-sheet" role="dialog" aria-modal="true" aria-labelledby="sts-sheet-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 class="sheet-title" id="sts-sheet-title">Safe-to-Spend Setup</h2>
+        <p class="sheet-subtitle">Upcoming commitments &amp; planned savings allocation</p>
+      </div>
+      <button type="button" class="icon-btn" id="sts-close" aria-label="Close setup">
+        <span data-lucide="x" class="icon icon--sm"></span>
+      </button>
+    </div>
+
+    <form id="form-planned-savings" class="field" style="margin-bottom:16px;" novalidate>
+      <label class="field__label" for="input-planned-savings">Planned savings allocation</label>
+      <div style="display:flex; gap:8px;">
+        <input type="number" step="0.01" min="0" id="input-planned-savings" class="input num" placeholder="0.00" />
+        <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+    </form>
+
+    <div class="field" style="margin-bottom:8px;">
+      <span class="field__label">Upcoming commitments</span>
+      <div class="commit-list" id="sts-commit-list"></div>
+    </div>
+
+    <form id="form-add-commitment" novalidate>
+      <div class="add-grid-2" style="margin-bottom:10px;">
+        <div class="field">
+          <label class="field__label" for="com-title">Commitment</label>
+          <input type="text" id="com-title" class="input" placeholder="e.g. Insurance bill" maxlength="50" required />
+        </div>
+        <div class="field">
+          <label class="field__label" for="com-amount">Amount</label>
+          <input type="number" step="0.01" min="0.01" id="com-amount" class="input num" placeholder="0.00" required />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:flex-end;">
+        <div class="field" style="flex:1;">
+          <label class="field__label" for="com-date">Due date</label>
+          <input type="date" id="com-date" class="input" />
+        </div>
+        <button type="submit" class="btn btn--ghost" style="height:46px;">Add</button>
+      </div>
+      <span class="field__error" id="sts-error" style="margin-top:8px;"></span>
+    </form>
+  </aside>
+
+  <!-- Activity Sheets -->
+<!-- Transaction Detail Sheet -->
+  <div class="sheet-backdrop" id="tx-detail-backdrop"></div>
+  <aside class="bottom-sheet" id="tx-detail-sheet" role="dialog" aria-modal="true" aria-labelledby="tx-detail-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header" style="margin-bottom:6px;">
+      <h2 class="sheet-title" id="tx-detail-title">Transaction Detail</h2>
+      <button type="button" class="icon-btn" id="tx-detail-close" aria-label="Close detail sheet">
+        <span data-lucide="x" class="icon icon--sm"></span>
+      </button>
+    </div>
+    <div id="tx-detail-content"></div>
+  </aside>
+
+  <!-- Delete Confirmation Sheet -->
+  <div class="sheet-backdrop" id="tx-delete-backdrop"></div>
+  <aside class="bottom-sheet" id="tx-delete-sheet" role="dialog" aria-modal="true" aria-labelledby="tx-delete-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 class="sheet-title" id="tx-delete-title">Delete transaction?</h2>
+        <p class="sheet-subtitle" id="tx-delete-subtitle">This updates your balance and charts immediately.</p>
+      </div>
+      <button type="button" class="icon-btn" id="tx-delete-close" aria-label="Close confirmation">
+        <span data-lucide="x" class="icon icon--sm"></span>
+      </button>
+    </div>
+    <div class="sheet-actions" style="margin-top:8px;">
+      <button type="button" class="btn btn--ghost" id="tx-delete-cancel">Cancel</button>
+      <button type="button" class="btn btn--danger" id="tx-delete-confirm">Delete</button>
+    </div>
+  </aside>
+
+  <!-- Insights Sheets -->
+<!-- Monthly Budget Reference Sheet -->
+  <div class="sheet-backdrop" id="budget-backdrop"></div>
+  <aside class="bottom-sheet" id="budget-sheet" role="dialog" aria-modal="true" aria-labelledby="budget-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 class="sheet-title" id="budget-title">Monthly Budget Target</h2>
+        <p class="sheet-subtitle">Used by Financial Pulse to score spending relative to budget</p>
+      </div>
+      <button type="button" class="icon-btn" id="budget-close" aria-label="Close budget sheet">
+        <span data-lucide="x" class="icon icon--sm"></span>
+      </button>
+    </div>
+    <form id="form-monthly-budget" novalidate>
+      <div class="field">
+        <label class="field__label" for="input-monthly-budget">Target amount (0 = compare against monthly income)</label>
+        <input type="number" step="0.01" min="0" id="input-monthly-budget" class="input num" placeholder="50000" />
+        <span class="field__error" id="budget-error"></span>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn--ghost" id="budget-cancel">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save Budget</button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Profile & Settings Sheets -->
+<!-- Create / Edit Category Sheet -->
+  <div class="sheet-backdrop" id="cat-backdrop"></div>
+  <aside class="bottom-sheet" id="cat-sheet" role="dialog" aria-modal="true" aria-labelledby="cat-sheet-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 class="sheet-title" id="cat-sheet-title">New Category</h2>
+        <p class="sheet-subtitle">Max two words · 2 to 24 characters</p>
+      </div>
+      <button type="button" class="icon-btn" id="cat-sheet-close" aria-label="Close category sheet">
+        <span data-lucide="x" class="icon icon--sm"></span>
+      </button>
+    </div>
+
+    <form id="form-category" novalidate>
+      <div class="segmented segmented--full" id="cat-form-type-wrap" style="margin-bottom:14px;">
+        <button type="button" class="segmented__btn is-active" data-cat-form-type="expense">Expense</button>
+        <button type="button" class="segmented__btn" data-cat-form-type="income">Income</button>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label class="field__label" for="cat-name-input">Category name (max 2 words)</label>
+        <input type="text" id="cat-name-input" class="input" maxlength="24" placeholder="e.g. Health Care" required />
+        <span class="field__error" id="cat-name-error"></span>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <span class="field__label">Icon</span>
+        <div class="icon-picker-grid" id="cat-icon-picker"></div>
+      </div>
+
+      <div class="field">
+        <span class="field__label">Color</span>
+        <div class="color-picker-row" id="cat-color-picker"></div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn btn--ghost" id="cat-sheet-cancel">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save Category</button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Delete / Reassign Category Sheet -->
+  <div class="sheet-backdrop" id="cat-del-backdrop"></div>
+  <aside class="bottom-sheet" id="cat-del-sheet" role="dialog" aria-modal="true" aria-labelledby="cat-del-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 class="sheet-title" id="cat-del-title">Delete Category</h2>
+        <p class="sheet-subtitle" id="cat-del-subtitle"></p>
+      </div>
+      <button type="button" class="icon-btn" id="cat-del-close" aria-label="Close delete sheet">
+        <span data-lucide="x" class="icon icon--sm"></span>
+      </button>
+    </div>
+
+    <div id="cat-reassign-wrap" class="field" style="margin-bottom:14px;" hidden>
+      <label class="field__label" for="cat-reassign-select">Reassign existing transactions to</label>
+      <select id="cat-reassign-select" class="select"></select>
+    </div>
+
+    <div class="sheet-actions" style="margin-top:12px;">
+      <button type="button" class="btn btn--ghost" id="cat-del-cancel">Cancel</button>
+      <button type="button" class="btn btn--danger" id="cat-del-confirm">Delete</button>
+    </div>
+  </aside>
+
+  <!-- Create / Edit Goal Sheet -->
+  <div class="sheet-backdrop" id="goal-backdrop"></div>
+  <aside class="bottom-sheet" id="goal-sheet" role="dialog" aria-modal="true" aria-labelledby="goal-sheet-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 class="sheet-title" id="goal-sheet-title">New Financial Goal</h2>
+        <p class="sheet-subtitle">Saved persistently in LocalStorage</p>
+      </div>
+      <button type="button" class="icon-btn" id="goal-sheet-close" aria-label="Close goal sheet">
+        <span data-lucide="x" class="icon icon--sm"></span>
+      </button>
+    </div>
+
+    <form id="form-goal" novalidate>
+      <div class="field" style="margin-bottom:12px;">
+        <label class="field__label" for="goal-title-input">Goal name</label>
+        <input type="text" id="goal-title-input" class="input" maxlength="48" placeholder="e.g. New Laptop" required />
+      </div>
+      <div class="add-grid-2" style="margin-bottom:12px;">
+        <div class="field" id="goal-saved-field">
+          <label class="field__label" for="goal-saved-input">Starting amount</label>
+          <input type="number" step="0.01" min="0" id="goal-saved-input" class="input num" placeholder="0" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="goal-target-input">Target amount</label>
+          <input type="number" step="0.01" min="1" id="goal-target-input" class="input num" placeholder="50000" required />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="goal-date-input">Target month</label>
+        <input type="month" id="goal-date-input" class="input" value="2027-08" />
+      </div>
+      <span class="field__error" id="goal-form-error" style="margin-top:8px;"></span>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn--ghost" id="goal-sheet-cancel">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="goal-submit-btn">Save Goal</button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Record Goal Contribution Sheet -->
+  <div class="sheet-backdrop" id="contrib-backdrop"></div>
+  <aside class="bottom-sheet" id="contrib-sheet" role="dialog" aria-modal="true" aria-labelledby="contrib-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 class="sheet-title" id="contrib-title">Record Contribution</h2>
+        <p class="sheet-subtitle" id="contrib-subtitle">Add savings toward your goal</p>
+      </div>
+      <button type="button" class="icon-btn" id="contrib-close" aria-label="Close contribution sheet">
+        <span data-lucide="x" class="icon icon--sm"></span>
+      </button>
+    </div>
+
+    <form id="form-contrib" novalidate>
+      <div class="add-grid-2" style="margin-bottom:12px;">
+        <div class="field">
+          <label class="field__label" for="contrib-amount">Amount</label>
+          <input type="number" step="0.01" min="0.01" id="contrib-amount" class="input num" placeholder="2500" required />
+        </div>
+        <div class="field">
+          <label class="field__label" for="contrib-date">Date</label>
+          <input type="date" id="contrib-date" class="input" required />
+        </div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="contrib-note">Note (optional)</label>
+        <input type="text" id="contrib-note" class="input" maxlength="100" placeholder="e.g. Monthly transfer" />
+      </div>
+      <span class="field__error" id="contrib-error" style="margin-top:8px;"></span>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn--ghost" id="contrib-cancel">Cancel</button>
+        <button type="submit" class="btn btn--primary">Add Contribution</button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Logout Confirmation Sheet -->
+  <div class="sheet-backdrop" id="logout-backdrop"></div>
+  <aside class="bottom-sheet" id="logout-sheet" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 class="sheet-title" id="logout-title">Leave workspace?</h2>
+        <p class="sheet-subtitle">Your LocalStorage data remains saved on this browser.</p>
+      </div>
+      <button type="button" class="icon-btn" id="btn-close-logout" aria-label="Close confirmation">
+        <span data-lucide="x" class="icon icon--sm"></span>
+      </button>
+    </div>
+    <div class="sheet-actions" style="margin-top:8px;">
+      <button type="button" class="btn btn--ghost" id="btn-cancel-logout">Cancel</button>
+      <a href="auth.html" class="btn btn--danger" id="btn-confirm-logout">
+        <span data-lucide="log-out" class="icon icon--sm"></span>
+        <span>Log out</span>
+      </a>
+    </div>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
