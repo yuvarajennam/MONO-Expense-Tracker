@@ -5,12 +5,11 @@
    - Cleans up old caches automatically on activation
    ========================================================================== */
 
-const CACHE_NAME = 'mono-shell-v1.0.3';
+const CACHE_NAME = 'mono-shell-v1.0.4';
 
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/auth.html',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -94,6 +93,12 @@ self.addEventListener('fetch', (event) => {
 
   // Never intercept same-origin Firebase Auth / Hosting helper proxy paths
   if (url.pathname.startsWith('/__/auth/') || url.pathname.startsWith('/__/firebase/')) {
+    return;
+  }
+
+  // Never cache auth.html so users never get stuck in stale auth states
+  if (url.pathname === '/auth.html') {
+    event.respondWith(fetch(request));
     return;
   }
 

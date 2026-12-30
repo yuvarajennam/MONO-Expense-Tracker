@@ -51,6 +51,16 @@ async function initAuthPage() {
   });
 }
 
+// Register Service Worker on auth.html with root scope so PWA crawlers
+// (like PWABuilder) always detect it even when redirected from /.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+      // Non-fatal
+    });
+  });
+}
+
 initAuthPage();
 
 const panels = {

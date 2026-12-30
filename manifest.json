@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "MONO — Your money. Your clarity.",
   "short_name": "MONO",
   "description": "Premium personal finance tracking and financial intelligence.",
@@ -8,19 +9,99 @@
   "orientation": "portrait-primary",
   "background_color": "#0b0b0d",
   "theme_color": "#0b0b0d",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
   "icons": [
     {
       "src": "/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Open Dashboard",
+      "short_name": "Dashboard",
+      "description": "View your current balance, cashflow, and Safe-to-Spend",
+      "url": "/index.html",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Add Transaction",
+      "short_name": "Add",
+      "description": "Quickly record a new income or expense entry",
+      "url": "/index.html?action=add",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "View Insights",
+      "short_name": "Insights",
+      "description": "Open Financial Pulse, Spending DNA, and Money Calendar",
+      "url": "/index.html?view=insights",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/dashboard.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "MONO Dashboard — Balance, Cashflow, and Safe-to-Spend"
+    },
+    {
+      "src": "/screenshots/activity.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "MONO Activity — Search, Filter, and Transaction History"
+    },
+    {
+      "src": "/screenshots/insights.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "MONO Insights — Financial Pulse and Spending DNA"
     }
   ]
 }
-

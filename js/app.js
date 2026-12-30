@@ -6,7 +6,7 @@
  * - Never reloads the HTML document or re-checks auth during tab switches
  */
 
-import { initAppChrome, setNavHandler, updateBottomNavActive } from './ui.js';
+import { initAppChrome, setNavHandler, updateBottomNavActive, openAddSheet } from './ui.js';
 import { initRouter, navigateTo } from './router.js';
 import { initCloudSync } from './sync.js';
 
@@ -30,10 +30,21 @@ import('./profile.js');
 // Initialize Firebase Authentication & Cloud Firestore hydration ONCE at startup
 initCloudSync();
 
-// Register Service Worker for PWA installability & static shell caching
+// Handle PWA "Add Transaction" shortcut (?action=add) only after auth is ready
+window.addEventListener('mono:auth-ready', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('action') === 'add') {
+    params.delete('action');
+    const qs = params.toString();
+    window.history.replaceState(window.history.state, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
+    window.setTimeout(() => openAddSheet({ mode: 'add' }), 180);
+  }
+}, { once: true });
+
+// Register Service Worker with explicit root scope for PWA installability
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
       // Non-fatal; app works normally without SW
     });
   });
