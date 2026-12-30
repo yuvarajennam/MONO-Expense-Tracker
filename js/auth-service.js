@@ -66,6 +66,7 @@ export async function sendPasswordReset(email) {
 export async function signInWithGoogle() {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+  console.info('[MONO Auth] Initiating Google signInWithRedirect…');
   await signInWithRedirect(auth, provider);
 }
 
@@ -75,7 +76,20 @@ export async function signInWithGoogle() {
  */
 export function handleGoogleRedirectResult() {
   if (!redirectResultPromise) {
-    redirectResultPromise = getRedirectResult(auth);
+    console.info('[MONO Auth] Checking getRedirectResult (singleton)…');
+    redirectResultPromise = getRedirectResult(auth)
+      .then((result) => {
+        if (result?.user) {
+          console.info('[MONO Auth] getRedirectResult success (uid:', result.user.uid, ')');
+        } else {
+          console.info('[MONO Auth] getRedirectResult resolved null (no pending redirect).');
+        }
+        return result;
+      })
+      .catch((err) => {
+        console.error('[MONO Auth] getRedirectResult error:', err?.code || 'unknown', err?.message || '');
+        throw err;
+      });
   }
   return redirectResultPromise;
 }

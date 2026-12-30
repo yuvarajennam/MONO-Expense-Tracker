@@ -5,7 +5,7 @@
    - Cleans up old caches automatically on activation
    ========================================================================== */
 
-const CACHE_NAME = 'mono-shell-v1.0.2';
+const CACHE_NAME = 'mono-shell-v1.0.3';
 
 const STATIC_ASSETS = [
   '/',
@@ -89,6 +89,11 @@ self.addEventListener('fetch', (event) => {
 
   // Never cache Firebase Auth, Firestore, or cross-origin user data requests
   if (NEVER_CACHE_HOSTS.some((host) => url.hostname.includes(host))) {
+    return;
+  }
+
+  // Never intercept same-origin Firebase Auth / Hosting helper proxy paths
+  if (url.pathname.startsWith('/__/auth/') || url.pathname.startsWith('/__/firebase/')) {
     return;
   }
 

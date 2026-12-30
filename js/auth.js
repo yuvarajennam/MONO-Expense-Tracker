@@ -44,6 +44,7 @@ async function initAuthPage() {
   }
 
   watchAuthState((user) => {
+    console.info('[MONO Auth] auth.html onAuthStateChanged:', user ? `uid=${user.uid}` : 'null');
     if (user) {
       goToDashboardOnce();
     }

@@ -309,7 +309,9 @@ export function initCloudSync() {
     })
     .finally(() => {
       watchAuthState(async (user) => {
+        console.info('[MONO Auth] app onAuthStateChanged:', user ? `uid=${user.uid}` : 'null');
         if (!user) {
+          console.info('[MONO Auth] Route guard redirecting unauthenticated user → auth.html');
           currentUser = null;
           setRemoteSyncHandler(null);
           window.location.replace('auth.html');
