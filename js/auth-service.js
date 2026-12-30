@@ -13,11 +13,14 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   GoogleAuthProvider,
-  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   onAuthStateChanged,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { auth } from './firebase-config.js';
+
+let redirectResultPromise = null;
 
 /**
  * Converts Firebase Auth error codes into calm, helpful user-facing messages.
@@ -63,8 +66,18 @@ export async function sendPasswordReset(email) {
 export async function signInWithGoogle() {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  const cred = await signInWithPopup(auth, provider);
-  return cred.user;
+  await signInWithRedirect(auth, provider);
+}
+
+/**
+ * Processes the OAuth redirect result exactly once on page startup.
+ * Prevents duplicate handling or double navigation.
+ */
+export function handleGoogleRedirectResult() {
+  if (!redirectResultPromise) {
+    redirectResultPromise = getRedirectResult(auth);
+  }
+  return redirectResultPromise;
 }
 
 export async function signOutUser() {

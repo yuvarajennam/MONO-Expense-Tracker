@@ -12,6 +12,7 @@ import {
   signInWithEmail,
   sendPasswordReset,
   signInWithGoogle,
+  handleGoogleRedirectResult,
   watchAuthState,
   mapAuthError,
 } from './auth-service.js';
@@ -19,10 +20,29 @@ import {
 applyTheme(getPrefs().theme);
 hydrateIcons(document);
 
-// Redirect authenticated users away from login page
+let hasRedirectedToApp = false;
+function goToDashboardOnce() {
+  if (hasRedirectedToApp) return;
+  hasRedirectedToApp = true;
+  window.location.replace('index.html');
+}
+
+// Process Google redirect result once on startup (when returning from Google OAuth)
+handleGoogleRedirectResult()
+  .then((result) => {
+    if (result?.user) {
+      showToast('Signed in with Google. Loading workspace…');
+      goToDashboardOnce();
+    }
+  })
+  .catch((err) => {
+    showToast(mapAuthError(err), 'error');
+  });
+
+// Redirect authenticated users away from login page (single navigation)
 watchAuthState((user) => {
   if (user) {
-    window.location.replace('index.html');
+    goToDashboardOnce();
   }
 });
 
@@ -191,16 +211,19 @@ if (forgotForm) {
   });
 }
 
-// Google Sign-In
+// Google Sign-In (redirect flow — compatible with restricted webviews & mobile PWAs)
 document.querySelectorAll('[data-google-demo]').forEach((btn) => {
   btn.addEventListener('click', async () => {
+    const labelSpan = btn.querySelector('span');
+    const originalText = labelSpan ? labelSpan.textContent : '';
     btn.disabled = true;
+    if (labelSpan) labelSpan.textContent = 'Redirecting to Google…';
     try {
       await signInWithGoogle();
-      showToast('Signed in with Google. Loading workspace…');
     } catch (err) {
       showToast(mapAuthError(err), 'error');
       btn.disabled = false;
+      if (labelSpan) labelSpan.textContent = originalText;
     }
   });
 });
