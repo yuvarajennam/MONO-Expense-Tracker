@@ -7,7 +7,7 @@
  * - Synchronizes every add/edit/delete/preference change to Firestore
  */
 
-import { watchAuthState } from './auth-service.js';
+import { watchAuthState, handleGoogleRedirectResult } from './auth-service.js';
 import {
   upsertUserProfile,
   loadUserSnapshot,
@@ -302,46 +302,53 @@ export function initCloudSync() {
   initialized = true;
   ensureAuthOverlay();
 
-  watchAuthState(async (user) => {
-    if (!user) {
-      currentUser = null;
-      setRemoteSyncHandler(null);
-      window.location.replace('auth.html');
-      return;
-    }
+  // Wait for any pending OAuth redirect result BEFORE allowing route guard redirect
+  handleGoogleRedirectResult()
+    .catch((err) => {
+      console.error('[MONO Redirect Result Error]', err);
+    })
+    .finally(() => {
+      watchAuthState(async (user) => {
+        if (!user) {
+          currentUser = null;
+          setRemoteSyncHandler(null);
+          window.location.replace('auth.html');
+          return;
+        }
 
-    currentUser = user;
-    setSyncStatus('syncing', 'Loading…');
+        currentUser = user;
+        setSyncStatus('syncing', 'Loading…');
 
-    try {
-      const profileInfo = await upsertUserProfile(user);
-      const snapshot = await loadUserSnapshot(user.uid);
+        try {
+          const profileInfo = await upsertUserProfile(user);
+          const snapshot = await loadUserSnapshot(user.uid);
 
-      // For a brand-new account with zero categories, seed starter categories only (NO fabricated transactions!)
-      if (snapshot.categories.length === 0) {
-        await Promise.all(DEFAULT_CATEGORIES.map((c) => saveCategoryRemote(user.uid, c)));
-        snapshot.categories = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
-      }
+          // For a brand-new account with zero categories, seed starter categories only (NO fabricated transactions!)
+          if (snapshot.categories.length === 0) {
+            await Promise.all(DEFAULT_CATEGORIES.map((c) => saveCategoryRemote(user.uid, c)));
+            snapshot.categories = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+          }
 
-      hydrateFromCloudSnapshot(snapshot);
-      setRemoteSyncHandler(handleStoreMutation);
-      setSyncStatus('synced', 'Cloud Synced');
+          hydrateFromCloudSnapshot(snapshot);
+          setRemoteSyncHandler(handleStoreMutation);
+          setSyncStatus('synced', 'Cloud Synced');
 
-      window.dispatchEvent(new CustomEvent('mono:auth-ready', { detail: { user } }));
+          window.dispatchEvent(new CustomEvent('mono:auth-ready', { detail: { user } }));
 
-      // Offer safe one-time migration prompt if local data exists
-      const localInfo = detectLocalMigrationData();
-      const cloudMigrated = (profileInfo.data?.migrationVersion || 0) >= 1;
-      if (localInfo && !cloudMigrated && !isMarkedMigratedLocally(user.uid)) {
-        showMigrationSheet(user, localInfo, snapshot.hasExistingCloudData);
-      }
-    } catch (err) {
-      console.error('[MONO Cloud Init Error]', err);
-      setSyncStatus('error', navigator.onLine ? 'Cloud error' : 'Offline');
-    } finally {
-      hideAuthOverlay();
-    }
-  });
+          // Offer safe one-time migration prompt if local data exists
+          const localInfo = detectLocalMigrationData();
+          const cloudMigrated = (profileInfo.data?.migrationVersion || 0) >= 1;
+          if (localInfo && !cloudMigrated && !isMarkedMigratedLocally(user.uid)) {
+            showMigrationSheet(user, localInfo, snapshot.hasExistingCloudData);
+          }
+        } catch (err) {
+          console.error('[MONO Cloud Init Error]', err);
+          setSyncStatus('error', navigator.onLine ? 'Cloud error' : 'Offline');
+        } finally {
+          hideAuthOverlay();
+        }
+      });
+    });
 }
 
 window.addEventListener('online', () => {

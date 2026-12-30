@@ -27,24 +27,30 @@ function goToDashboardOnce() {
   window.location.replace('index.html');
 }
 
-// Process Google redirect result once on startup (when returning from Google OAuth)
-handleGoogleRedirectResult()
-  .then((result) => {
+// Wait for getRedirectResult() BEFORE subscribing to auth-state redirects
+// so onAuthStateChanged cannot race with returning Google OAuth credentials.
+async function initAuthPage() {
+  const googleBtns = document.querySelectorAll('[data-google-demo]');
+  try {
+    const result = await handleGoogleRedirectResult();
     if (result?.user) {
+      googleBtns.forEach((b) => { b.disabled = true; });
       showToast('Signed in with Google. Loading workspace…');
       goToDashboardOnce();
+      return;
     }
-  })
-  .catch((err) => {
+  } catch (err) {
     showToast(mapAuthError(err), 'error');
-  });
-
-// Redirect authenticated users away from login page (single navigation)
-watchAuthState((user) => {
-  if (user) {
-    goToDashboardOnce();
   }
-});
+
+  watchAuthState((user) => {
+    if (user) {
+      goToDashboardOnce();
+    }
+  });
+}
+
+initAuthPage();
 
 const panels = {
   login: document.getElementById('panel-login'),

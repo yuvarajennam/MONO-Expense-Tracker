@@ -3,6 +3,16 @@
   "outputDirectory": ".",
   "cleanUrls": false,
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://mono-e28b4.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/__/firebase/init.json",
+      "destination": "https://mono-e28b4.firebaseapp.com/__/firebase/init.json"
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",

@@ -8,10 +8,18 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebas
 import { getAuth } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { getFirestore } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
+// Use same-origin authDomain on production Vercel hosting so Firebase Auth's
+// /__/auth/* helper proxy avoids browser third-party storage partitioning.
+const isProdVercel =
+  typeof window !== 'undefined' &&
+  window.location.hostname === 'mono-expense-tracker.vercel.app';
+
 // Client-side Firebase Web App config (not a secret; secured by Auth + firestore.rules)
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: 'AIzaSyCAPdiVl9LGu2SJP7abWHhWvh93n03D81s',
-  authDomain: 'mono-e28b4.firebaseapp.com',
+  authDomain: isProdVercel
+    ? 'mono-expense-tracker.vercel.app'
+    : 'mono-e28b4.firebaseapp.com',
   projectId: 'mono-e28b4',
   storageBucket: 'mono-e28b4.firebasestorage.app',
   messagingSenderId: '500254049826',
